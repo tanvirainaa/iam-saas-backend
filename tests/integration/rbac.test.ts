@@ -5,6 +5,15 @@ import { hashPassword } from '../../src/utils/password';
 
 // Requires a migrated test DATABASE_URL + Redis, see auth.test.ts.
 
+async function cleanupTenant(tenantName: string) {
+  const tenant = await prisma.tenant.findFirst({ where: { name: tenantName } });
+  if (tenant) {
+    await prisma.user.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.role.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.tenant.delete({ where: { id: tenant.id } });
+  }
+}
+
 describe('RBAC enforcement', () => {
   const tenantName = `tenant-rbac-${Date.now()}`;
   const adminEmail = `admin+${Date.now()}@example.com`;
@@ -41,7 +50,7 @@ describe('RBAC enforcement', () => {
   });
 
   afterAll(async () => {
-    await prisma.tenant.deleteMany({ where: { name: tenantName } });
+    await cleanupTenant(tenantName);
     await prisma.$disconnect();
   });
 

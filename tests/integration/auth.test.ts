@@ -5,12 +5,21 @@ import { prisma } from '../../src/config/db';
 // Requires `docker-compose up -d postgres redis` and a migrated test DATABASE_URL.
 // Run with: DATABASE_URL=<test-db-url> npm test
 
+async function cleanupTenant(tenantName: string) {
+  const tenant = await prisma.tenant.findFirst({ where: { name: tenantName } });
+  if (tenant) {
+    await prisma.user.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.role.deleteMany({ where: { tenantId: tenant.id } });
+    await prisma.tenant.delete({ where: { id: tenant.id } });
+  }
+}
+
 describe('POST /auth/register', () => {
   const email = `admin+${Date.now()}@example.com`;
   const tenantName = `tenant-${Date.now()}`;
 
   afterAll(async () => {
-    await prisma.tenant.deleteMany({ where: { name: tenantName } });
+    await cleanupTenant(tenantName);
     await prisma.$disconnect();
   });
 
@@ -42,7 +51,7 @@ describe('POST /auth/login', () => {
   });
 
   afterAll(async () => {
-    await prisma.tenant.deleteMany({ where: { name: tenantName } });
+    await cleanupTenant(tenantName);
     await prisma.$disconnect();
   });
 

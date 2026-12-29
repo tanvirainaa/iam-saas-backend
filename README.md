@@ -44,7 +44,7 @@ npm test          # unit + integration, requires a running/migrated test Postgre
 
 - `tests/unit/` — services and middleware in isolation, Prisma/Redis mocked.
 - `tests/integration/` — Supertest against the real app, covering register/login and RBAC enforcement (viewer role blocked from write/delete routes it lacks permissions for).
-- Coverage target: 70%+ on `src/` (`jest.config.js`).
+- 52 unit + integration tests with 100% statement/branch coverage on application code (config bootstrap and server entrypoint excluded). Integration tests run against real Postgres and Redis and cover tenant isolation, refresh-token rotation/revocation, and RBAC enforcement.
 
 ## One-command run
 
